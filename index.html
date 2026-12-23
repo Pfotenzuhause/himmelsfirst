@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06050c">
+  <title>HIMMELSFIRST — Architektur zwischen Himmel &amp; First</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06050c;
+      --panel: rgba(10, 8, 18, 0.86);
+      --gold: #f2cf94;
+      --copper: #d98353;
+      --ice: #8be3e8;
+      --text: #f6f2eb;
+      --muted: #b9b2c6;
+      --line: rgba(242, 207, 148, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    header {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1140px, calc(100% - 28px));
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px;
+      background: rgba(8, 6, 15, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .hud-right { display: flex; align-items: center; gap: 12px; }
+    .progress-label {
+      font-family: "Space Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--ice);
+    }
+    .mini-bar {
+      width: 72px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--ice), var(--gold));
+    }
+    .scroll-stage { position: relative; height: 500vh; }
+    .sticky-frame {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 72% 34%, rgba(216, 131, 83, 0.12), transparent 22%),
+        radial-gradient(circle at 35% 62%, rgba(139, 227, 232, 0.08), transparent 28%),
+        linear-gradient(145deg, #05040a 0%, #0b0916 55%, #05040a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video#buildVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fallback-house {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+    }
+    .fallback-house svg {
+      width: min(72vw, 900px);
+      height: auto;
+      filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.7));
+    }
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 32%, rgba(6, 5, 12, 0.65) 100%),
+        linear-gradient(to bottom, rgba(6, 5, 12, 0.58) 0%, transparent 25%, transparent 65%, rgba(6, 5, 12, 0.85) 100%);
+    }
+    .story-layer {
+      position: relative;
+      z-index: 10;
+      margin-top: -100vh;
+      pointer-events: none;
+    }
+    .story-step {
+      height: 100vh;
+      width: min(1120px, calc(100% - 36px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+    }
+    .story-step.left { justify-content: flex-start; }
+    .story-step.right { justify-content: flex-end; }
+    .story-step.hero-step {
+      align-items: flex-end;
+      padding-bottom: 11vh;
+      justify-content: flex-start;
+    }
+    .hero-title-wrap { max-width: 680px; pointer-events: auto; }
+    .hero-kicker {
+      font-family: "Space Mono", monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-kicker::before { content: ""; width: 28px; height: 1px; background: var(--ice); }
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 700;
+      font-size: clamp(2.6rem, 6.2vw, 5.2rem);
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-shadow: 0 10px 35px rgba(0, 0, 0, 0.85);
+      margin-bottom: 16px;
+    }
+    h1 em { font-style: italic; color: var(--gold); font-weight: 500; }
+    .hero-lead {
+      max-width: 470px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #ded8ea;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+      margin-bottom: 22px;
+    }
+    .scroll-cue {
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .step-card {
+      pointer-events: auto;
+      max-width: 430px;
+      padding: 26px 28px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      backdrop-filter: blur(14px);
+    }
+    .step-card.is-visible { opacity: 1; transform: translateY(0); }
+    .step-tag {
+      font-family: "Space Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .step-card h2 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      line-height: 1.08;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .step-card h2 em { font-style: italic; color: var(--text); font-weight: 500; }
+    .step-card p { color: var(--muted); line-height: 1.62; font-size: 0.95rem; }
+    .contact-section {
+      position: relative;
+      z-index: 20;
+      background: linear-gradient(to bottom, #06050c, #0c0918);
+      padding: 100px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .contact-box {
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(14, 11, 26, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 40px 36px;
+    }
+    .contact-box h2 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      color: var(--gold);
+      margin-bottom: 10px;
+      line-height: 1.08;
+    }
+    .contact-box p { color: var(--muted); margin-bottom: 26px; line-height: 1.6; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .contact-box input,
+    .contact-box textarea {
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #07050f;
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .contact-box input:focus,
+    .contact-box textarea:focus { border-color: var(--gold); }
+    .submit-btn {
+      padding: 14px 30px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--copper));
+      color: #090612;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+    #okMsg {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(139, 227, 232, 0.1);
+      border: 1px solid var(--ice);
+      color: var(--ice);
+      display: none;
+      font-size: 0.92rem;
+    }
+    footer {
+      text-align: center;
+      padding: 28px 20px 44px;
+      color: rgba(185, 178, 198, 0.6);
+      font-family: "Space Mono", monospace;
+      font-size: 0.75rem;
+      background: #0c0918;
+    }
+    @media (max-width: 560px) {
+      .mini-bar { display: none; }
+      header { padding: 10px 16px; }
+      .brand { font-size: 1.05rem; }
+    }
+    @media (max-width: 600px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .contact-box { padding: 28px 20px; }
+      .story-step.left, .story-step.right {
+        justify-content: center;
+        align-items: flex-end;
+        padding-bottom: 10vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Himmelsfirst</div>
+    <div class="hud-right">
+      <div class="mini-bar"><div class="mini-bar-fill" id="miniFill"></div></div>
+      <div class="progress-label" id="scrollLabel">0.0s / 10s</div>
+    </div>
+  </header>
+
+  <div class="scroll-stage" id="scrollStage">
+    <div class="sticky-frame">
+      <video id="buildVideo" muted playsinline preload="metadata"></video>
+      <div class="fallback-house" id="fallbackHouse" aria-hidden="true">
+        <svg viewBox="0 0 900 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 465V285L450 78L770 285V465H130Z" fill="#15111f" stroke="#f2cf94" stroke-width="3"/>
+          <path d="M450 78L770 285H130L450 78Z" fill="#21152a" stroke="#d98353" stroke-width="4"/>
+          <path d="M450 78V465" stroke="#8be3e8" stroke-width="2" opacity=".45"/>
+          <path d="M130 285L450 78L770 285" stroke="#f2cf94" stroke-width="8"/>
+          <rect x="270" y="292" width="360" height="173" fill="#0a0811" stroke="#f2cf94" stroke-width="3"/>
+          <rect x="397" y="345" width="106" height="120" rx="53" fill="#d98353" opacity=".55"/>
+          <rect x="175" y="210" width="92" height="78" rx="46" fill="#8be3e8" opacity=".18"/>
+          <rect x="633" y="210" width="92" height="78" rx="46" fill="#8be3e8" opacity=".18"/>
+        </svg>
+      </div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="story-layer">
+      <section class="story-step hero-step">
+        <div class="hero-title-wrap">
+          <div class="hero-kicker">Surreale Dachbaukunst // Manufaktur</div>
+          <h1>Dächer, die den <em>Himmel</em> tragen.</h1>
+          <p class="hero-lead">Scrolle nach unten und erlebe, wie aus schwebenden Einzelteilen ein wetterfestes Meisterwerk entsteht.</p>
+          <div class="scroll-cue">↓ Scrollen zum Aufbauen</div>
+        </div>
+      </section>
+      <section class="story-step right">
+        <div class="step-card reveal">
+          <span class="step-tag">01 // Fundament &amp; Korpus</span>
+          <h2>Statik trifft <em>Schwerelosigkeit</em></h2>
+          <p>Jedes Bauteil findet millimetergenau an seinen Platz – von der tragenden Mauer bis zum warm leuchtenden Giebelfenster.</p>
+        </div>
+      </section>
+      <section class="story-step left">
+        <div class="step-card reveal">
+          <span class="step-tag">02 // Zimmererkunst</span>
+          <h2>Sparren &amp; <em>Firstbalken</em></h2>
+          <p>Präzise Holzverbindungen und kupferne Einfassungen bilden das stabile Rückgrat des gesamten Daches.</p>
+        </div>
+      </section>
+      <section class="story-step right">
+        <div class="step-card reveal">
+          <span class="step-tag">03 // Eindeckung</span>
+          <h2>Nachtschiefer <em>Reihe für Reihe</em></h2>
+          <p>Sturmsicher, frostbeständig und in Handarbeit verlegt – bereit für Jahrzehnte.</p>
+        </div>
+      </section>
+      <section class="story-step left">
+        <div class="step-card reveal">
+          <span class="step-tag">04 // Vollendet</span>
+          <h2>Ein Haus <em>für Generationen</em></h2>
+          <p>Das Dach ist komplett gedeckt. Unten kannst du direkt deine persönliche Bau- oder Sanierungsanfrage senden.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="contact-section">
+    <form class="contact-box" id="contactForm">
+      <span class="step-tag">05 // Projekt-Anfrage</span>
+      <h2>Bereit für dein neues Dach?</h2>
+      <p>Ob Neubau, Sanierung oder individuelle Dacharchitektur – schreib uns unverbindlich.</p>
+      <div class="row-2">
+        <input type="text" id="cname" placeholder="Dein Name" required>
+        <input type="text" id="cloc" placeholder="Ort / PLZ" required>
+      </div>
+      <textarea rows="3" placeholder="Beschreibe kurz dein Dach-Projekt..."></textarea>
+      <button type="submit" class="submit-btn">Anfrage absenden ✦</button>
+      <div id="okMsg"></div>
+    </form>
+  </section>
+  <footer>© 2026 HIMMELSFIRST · SURREALE DACHBAUKUNST</footer>
+
+  <script>
+    const stage = document.getElementById("scrollStage");
+    const video = document.getElementById("buildVideo");
+    const label = document.getElementById("scrollLabel");
+    const miniFill = document.getElementById("miniFill");
+    const fallbackHouse = document.getElementById("fallbackHouse");
+    let duration = 10;
+    let targetTime = 0;
+    let smoothTime = 0;
+    let videoReady = false;
+
+    fetch("haus.mp4", { method: "HEAD" }).then((response) => {
+      if (response.ok) {
+        video.src = "haus.mp4";
+        video.load();
+      }
+    }).catch(() => {});
+
+    video.addEventListener("loadedmetadata", () => {
+      if (video.duration && isFinite(video.duration)) duration = video.duration;
+      videoReady = true;
+      fallbackHouse.style.display = "none";
+      video.pause();
+      updateTarget();
+    });
+
+    function updateTarget() {
+      const rect = stage.getBoundingClientRect();
+      const totalScrollable = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(totalScrollable, Math.max(0, -rect.top));
+      const progress = scrolled / totalScrollable;
+      targetTime = progress * Math.max(0, duration - 0.04);
+      label.textContent = targetTime.toFixed(1) + "s / " + Math.round(duration) + "s";
+      miniFill.style.width = Math.round(progress * 100) + "%";
+    }
+
+    window.addEventListener("scroll", updateTarget, { passive: true });
+    window.addEventListener("resize", updateTarget, { passive: true });
+
+    function renderLoop() {
+      if (videoReady && !document.hidden) {
+        smoothTime += (targetTime - smoothTime) * 0.2;
+        if (!video.seeking && Math.abs(video.currentTime - smoothTime) > 0.03) {
+          video.currentTime = smoothTime;
+        }
+      }
+      requestAnimationFrame(renderLoop);
+    }
+    requestAnimationFrame(renderLoop);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("is-visible");
+      });
+    }, { threshold: 0.22 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    document.getElementById("contactForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("cname").value.trim();
+      const message = document.getElementById("okMsg");
+      message.style.display = "block";
+      message.textContent = "✦ Danke, " + name + "! Deine Anfrage für das Dachprojekt wurde vorgemerkt.";
+      event.currentTarget.reset();
+    });
+  </script>
+</body>
+</html>
